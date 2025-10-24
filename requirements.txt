@@ -1,0 +1,22 @@
+# Core Dependencies
+python-dotenv>=1.0.0
+requests>=2.28.1
+beautifulsoup4>=4.11.1
+spacy>=3.4.0
+python-rapidfuzz>=2.13.7
+aiohttp>=3.8.1
+openai>=0.27.0
+groq>=0.3.0
+
+# Development Dependencies
+pytest>=7.1.2
+black>=22.3.0
+flake8>=4.0.1
+mypy>=0.950
+
+# NLP Models
+python -m spacy download en_core_web_sm
+
+# Testing
+pytest-cov>=3.0.0
+pytest-asyncio>=0.18.3
