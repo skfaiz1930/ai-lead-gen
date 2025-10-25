@@ -15,7 +15,7 @@ flake8>=4.0.1
 mypy>=0.950
 
 # NLP Models
-python -m spacy download en_core_web_sm
+
 
 # Testing
 pytest-cov>=3.0.0

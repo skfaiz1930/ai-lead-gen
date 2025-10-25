@@ -6,7 +6,6 @@ company information from various sources.
 """
 import asyncio
 import json
-import logging
 import logging.config
 import os
 import re
@@ -19,17 +18,14 @@ from bs4 import BeautifulSoup
 from fuzzywuzzy import fuzz
 from serpapi import GoogleSearch
 
-from src.config.settings import APIConfig, AppConfig, Paths, SearchConfig
-from src.constants import (
+from config.settings import APIConfig, AppConfig, Paths, SearchConfig
+from config.constants import (
     DEFAULT_SEARCH_PARAMS,
     FILE_PATHS,
     LOGGING_CONFIG,
     REQUEST_SETTINGS
 )
-from src.services.scrap_insights import gather_news
-
-# Ensure directories exist
-Paths.ensure_directories_exist()
+from services.scrap_insights import gather_news
 
 # Configure logging
 logging.config.dictConfig(LOGGING_CONFIG)
@@ -258,7 +254,7 @@ async def get_company_website(company_name: str) -> Optional[str]:
     
     return None
 
-
+# Use to get company emails using company name // currently not used
 async def get_company_emails(session, domain):
     """Fetch up to 5 emails associated with the company domain using Prospeo API."""
     url = "https://api.prospeo.io/email-finder"
@@ -327,7 +323,7 @@ async def get_company_homepage_content(company_name, session=None):
 # ---------------- Extract Company Names from LinkedIn Query ----------------
 async def extract_company_names_from_linkedin_query(query):
     """
-    Perform a search to extract company names from LinkedIn search results using SerpAPI or Google.
+    Perform a search to extract company names from LinkedIn search results using SerpAPI on Google.
     Returns a list of company names.
     
     Args:
@@ -384,39 +380,6 @@ async def linkedin_query_to_homepage_content(linkedin_query):
 
     return results
 
-# ---------------- Save Results to CSV ----------------
-def save_results_to_csv(results, filename="company_homepage_content.csv"):
-    """Save the extracted results to a CSV file."""
-    # Prepare CSV headers
-    headers = ["company_name", "website", "domain", "homepage_content", "is_valid", "news_data"]
-    
-    # Prepare the data to be written to CSV
-    rows = []
-    for result in results:
-        company_name = result.get("company_name", "")
-        website = result.get("website", "")
-        domain = result.get("domain", "")
-        homepage_content = result.get("homepage_content", "")
-        is_valid = result.get("is_valid", False)
-        news_data = result.get("news_data", "")
-
-         
-        # Formatting news data to be written in CSV (can store as JSON or string representation)
-        formatted_news = ""
-        for news_item in news_data:
-            title = news_item['title']
-            pain_points = ', '.join(news_item['pain_points'])
-            good_news = ', '.join(news_item['good_news'])
-            formatted_news += f"Title: {title}\nPain Points: {pain_points}\nGood News: {good_news}\n\n"
-        
-        rows.append([company_name, website, domain, homepage_content, formatted_news, is_valid])
-
-    
-    # Write to CSV file
-    with open(filename, mode='w', newline='', encoding='utf-8') as file:
-        writer = csv.writer(file)
-        writer.writerow(headers)  # Write the header
-        writer.writerows(rows)    # Write the data rows
 def save_results_to_json(results, filename="company_homepage_content.json"):
     """Save the extracted results to a JSON file."""
     
@@ -454,14 +417,45 @@ def save_results_to_json(results, filename="company_homepage_content.json"):
         json.dump(formatted_results, file, indent=4)
 
     print(f"Results have been saved to {filename}.")
-# ---------------- Example Usage ----------------
+
+# ---------------- Message Generation ----------------
+from services.ai_generator import process_json_and_generate_messages
+
+# ---------------- Main Function ----------------
+async def main():
+    try:
+        linkedin_query = "Find businesses that might use or rely on computer hardware, including IT companies, tech startups, data centers, gaming companies, hardware manufacturers, and other tech-driven companies — located in India. site:linkedin.com/company OR site:crunchbase.com/organization"
+        
+        print("Starting company data extraction...")
+        # Perform the entire process (extract companies and get homepage content)
+        results = await linkedin_query_to_homepage_content(linkedin_query)
+        
+        if not results:
+            print("No results found. Exiting...")
+            return
+            
+        # Save results to JSON
+        output_file = "data/company_homepage_content.json"
+        print(f"Saving results to {output_file}...")
+        save_results_to_json(results, output_file)
+        print(f"Successfully saved results to {output_file}")
+        
+        # Generate outreach messages only if we have valid results
+        if os.path.exists(output_file) and os.path.getsize(output_file) > 0:
+            messages_output_file = "data/generated_messages.json"
+            print("Generating outreach messages...")
+            generated_messages = process_json_and_generate_messages(output_file, messages_output_file)
+            print(f"Generated messages saved to {messages_output_file}")
+        else:
+            print("No valid data found to generate messages.")
+            
+    except Exception as e:
+        logger.error(f"An error occurred in the main process: {str(e)}", exc_info=True)
+        print(f"An error occurred: {str(e)}")
+
 if __name__ == "__main__":
-    linkedin_query = "Find businesses that might use or rely on computer hardware, including IT companies, tech startups, data centers, gaming companies, hardware manufacturers, and other tech-driven companies — located in India. site:linkedin.com/company OR site:crunchbase.com/organization"
+    # Create data directory if it doesn't exist
+    os.makedirs("data", exist_ok=True)
     
-    # Perform the entire process (extract companies and get homepage content)
-    result = asyncio.run(linkedin_query_to_homepage_content(linkedin_query))
-    
-    # Save the results to a CSV file
-    save_results_to_json(result)
-    
-    print(f"Results saved to 'company_homepage_content.csv'")
+    # Run the async main function
+    asyncio.run(main())

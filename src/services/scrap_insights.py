@@ -2,7 +2,7 @@
 Web Scraping and Insights Generation Module
 
 This module provides functionality to scrape company websites, analyze content,
-and generate insights using NLP and external APIs.
+and generate insights using regex and external APIs.
 """
 import asyncio
 import aiohttp
@@ -12,14 +12,13 @@ from typing import List, Dict, Any, Optional
 
 import requests
 from bs4 import BeautifulSoup
-import spacy
+import re
 from rapidfuzz import fuzz
 
-from src.config.settings import APIConfig, AppConfig, Paths
-from src.config.constants import (
+from config.settings import APIConfig, AppConfig, Paths
+from config.constants import (
     DEFAULT_SEARCH_PARAMS,
     INDUSTRY_KEYWORDS,
-    NLP_SETTINGS,
     REQUEST_SETTINGS,
     FILE_PATHS
 )
@@ -31,13 +30,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Initialize spaCy NLP
-try:
-    nlp = spacy.load(NLP_SETTINGS['model'])
-    nlp.max_length = NLP_SETTINGS['max_length']
-except OSError:
-    logger.error(f"SpaCy model '{NLP_SETTINGS['model']}' not found. Please install it first.")
-    raise
 
 # Update API keys in search params
 SEARCH_PARAMS = DEFAULT_SEARCH_PARAMS.copy()
@@ -80,33 +72,32 @@ async def fetch_news(company_name):
 
 # Function to process a sentence and check for pain points
 def extract_pain_points(text, company_name):
-    doc = nlp(text)
-    sentences = list(doc.sents)
-    
+    # Split sentences using a regular expression (basic sentence split)
+    sentences = re.split(r'(?<!\w\.\w.)(?<![A-Z][a-z]\.)(?<=\.|\?)\s', text)
     pain_points = []
-    
+    print(sentences,"sentences")
+    print(type(sentences),"type")
     for sent in sentences:
         # Fuzzy matching to ensure the company name is mentioned
-        if fuzz.partial_ratio(company_name.lower(), sent.text.lower()) > 50:
+        if fuzz.partial_ratio(company_name.lower(), sent.lower()) > 50:
             # Check if it contains a problem keyword
-            if any(keyword in sent.text.lower() for keyword in problem_keywords):
-                pain_points.append(sent.text.strip())
+            if any(keyword in text.lower() for keyword in problem_keywords):
+                pain_points.append(sent.strip())
                 
     return pain_points
 
 # Function to check for positive news (good news)
 def extract_good_news(text, company_name):
-    doc = nlp(text)
-    sentences = list(doc.sents)
-
+    # Split sentences using a regular expression (basic sentence split)
+    sentences = re.split(r'(?<!\w\.\w.)(?<![A-Z][a-z]\.)(?<=\.|\?)\s', text)
     good_news = []
     
     # You can define "positive" by excluding pain points
     for sent in sentences:
         # Fuzzy matching to ensure the company name is mentioned
-        if fuzz.partial_ratio(company_name.lower(), sent.text.lower()) > 50:
-            if not any(keyword in sent.text.lower() for keyword in good_news_keywords):
-                good_news.append(sent.text.strip())
+        if fuzz.partial_ratio(company_name.lower(), sent.lower()) > 50:
+            if not any(keyword in sent.lower() for keyword in good_news_keywords):
+                good_news.append(sent.strip())
                 
     return good_news
 
@@ -116,7 +107,6 @@ async def gather_news(company_name):
 
     # Fetch news articles
     news_data = await fetch_news(company_name)
-    print(news_data,"news_data")
     if news_data.get('news_results'):
         for article in news_data['news_results']:
             title = article.get('title', '')

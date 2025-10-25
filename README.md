@@ -1,7 +1,38 @@
 # AI Lead Generator
 
-Automated lead generation tool that finds companies, analyzes their websites, and generates personalized outreach messages.
+## 🌟 Overview
 
+AI Lead Generator is a powerful, automated solution designed to streamline your sales prospecting process. By leveraging advanced AI and web scraping technologies, it helps businesses identify potential leads, analyze their online presence, and craft personalized outreach messages at scale. The tool is perfect for sales teams, marketers, and business development professionals looking to optimize their lead generation workflow.
+
+## 🚀 Key Features
+
+- **🔍 Smart Company Discovery** - Find relevant companies using intelligent search queries and filters
+- **🤖 AI-Powered Analysis** - Automatically analyze company websites and extract valuable insights
+- **📰 News & Trend Monitoring** - Stay updated with the latest company news and industry trends
+- **✉️ Personalized Outreach** - Generate customized, human-like outreach messages using advanced AI
+- **📊 Data Export** - Export leads and analysis in multiple formats (JSON, CSV) for easy integration with your CRM
+- 
+
+## 📁 Project Structure
+
+```
+.
+├── src/                    # Source code
+│   ├── config/            # Configuration files
+│   │   ├── constants.py   # Application constants
+│   │   └── settings.py    # Application settings
+│   ├── services/          # Core business logic
+│   ├── logs/              # Application logs
+│   └── main.py            # Application entry point
+│
+├── data/                  # Data storage
+│   └── output/            # Generated output files
+│
+├── venv/                  # Python virtual environment
+├── PLAN.md               # Project plan and roadmap
+├── requirements.txt      # Python dependencies
+└── README.md            # Project documentation
+```
 ## 🚀 Quick Start
 
 1. Clone the repository:
@@ -19,7 +50,6 @@ Automated lead generation tool that finds companies, analyzes their websites, an
    ```env
    SERPAPI_API_KEY=your_serpapi_key
    GROQ_API_KEY=your_groq_key
-   OPENAI_API_KEY=your_openai_key
    ```
 
 4. Run the script:
@@ -27,25 +57,33 @@ Automated lead generation tool that finds companies, analyzes their websites, an
    python src/main.py
    ```
 
-## 🛠️ Features
+## 🛠️ Usage
 
-- Find companies using search queries
-- Extract website content and metadata
-- Analyze company news and pain points
-- Generate personalized outreach messages
-- Export results to JSON/CSV
+### Running the Lead Generation Pipeline
 
-## 📁 Project Structure
+1. **Basic Usage**:
+   ```bash
+   python src/main.py
+   ```
 
-```
-.
-├── src/                  # Source code
-├── data/                 # Data storage
-│   ├── input/           # Input files
-│   └── output/          # Generated output
-├── logs/                # Application logs
-└── tests/               # Test files
-```
+2. **What the Script Does**:
+   - Searches for companies based on predefined criteria (editable in `src/main.py`)
+   - Extracts company information and website content
+   - Generates personalized outreach messages using AI
+   - Saves results to JSON files in the `data/` directory
+
+3. **Output Files**:
+   - `data/company_homepage_content.json`: Raw company data and scraped content
+   - `data/generated_messages.json`: Generated outreach messages
+
+4. **Customization**:
+   - Edit the `linkedin_query` variable in `src/main.py` to change search criteria
+   - Modify message templates in `src/services/ai_generator.py`
+   - Adjust API settings in `.env` file
+
+5. **Monitoring**:
+   - Check `logs/app.log` for detailed execution logs
+   - Progress is shown in the console during execution
 
 ## 📝 Requirements
 
@@ -53,116 +91,36 @@ Automated lead generation tool that finds companies, analyzes their websites, an
 - Required packages in `requirements.txt`
 - API keys for SerpAPI and Groq/OpenAI
 
-## 📄 License
+## ⚠️ Important Notes
 
-MIT
+- **API Rate Limits**: Be aware of API rate limits for both SerpAPI and Groq/OpenAI to avoid hitting usage caps
+- **Data Privacy**: This tool scrapes publicly available data, but ensure compliance with:
+  - LinkedIn's Terms of Service
+  - Target websites' robots.txt files
+  - GDPR and other data protection regulations
+- **Environment Variables**: Keep your `.env` file secure and never commit it to version control
+- **Error Handling**: The script includes basic error handling, but manual verification of results is recommended
+- **Internet Connection**: A stable internet connection is required for web scraping and API calls
 
-```
-Wednesday_Assignment/
-├── leadgen.py          # Main pipeline orchestrator
-├── get_lead.py         # Apollo API integration for company search
-├── scraper.py          # Website scraping functionality
-├── ai_generator.py     # AI message generation using Groq
-├── config.py           # Configuration and mock data
-└── leads.csv           # Output file with generated leads
-```
+## 🚀 Future Enhancements
 
-## Installation
+### Planned Features
+- [ ] Add support for more data sources beyond LinkedIn and Crunchbase
+- [ ] Implement rate limiting and retry mechanisms for API calls
+- [ ] Add more customization options for message generation
+- [ ] Include sentiment analysis of company news
+- [ ] Add support for multiple output formats (CSV, Excel, etc.)
 
-1. Clone the repository:
-```bash
-git clone <repository-url>
-cd Wednesday_Assignment
-```
+### Potential Improvements
+- Enhanced error handling and recovery
+- More detailed logging and analytics
+- User interface for non-technical users
+- Integration with CRM systems
+- Automated follow-up message generation
 
-2. Create and activate a virtual environment:
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-```
-
-3. Install required dependencies:
-```bash
-pip install requests beautifulsoup4 groq
-```
-
-## Configuration
-
-Update `config.py` with your API keys and search criteria:
-
-```python
-# API Keys
-GROQ_API_KEY = "your_groq_api_key"
-APOLLO_API_KEY = "your_apollo_api_key"
-
-# Search Criteria
-SEARCH_CRITERIA = {
-    "industry": "software",
-    "company_size": "50-200",
-    "location": "India"
-}
-```
-
-## Usage
-
-Run the lead generation pipeline:
-
-```bash
-python leadgen.py
-```
-
-The script will:
-1. Search for companies matching your criteria
-2. Process each lead by scraping their website
-3. Generate personalized outreach messages
-4. Save results to `leads.csv`
-
-## Important Notes
-
-### Apollo API Limitation
-**Note**: The Apollo.io API restricts usage of the `mixed_companies/search` endpoint for free tier accounts. Due to this limitation, the project currently uses **MOCK_LEADS** (defined in `config.py`) to demonstrate functionality.
-
-To use real Apollo API data:
-1. Upgrade to a paid Apollo.io plan
-2. Update your API key in `config.py`
-3. Uncomment the Apollo API code in `leadgen.py` (lines 16-35)
-4. Comment out the mock leads section (lines 39-55)
-
-### Mock Leads
-The current implementation uses 5 sample Indian software companies:
-- Vibeosys Software Pvt Ltd
-- Wide Softech Pvt Ltd
-- Equations Work It Services Pvt. Ltd
-- Prometteur Solutions Pvt Ltd
-- Teqrox Solutions LLP
-
-## Output Format
-
-The generated `leads.csv` contains:
-- `company_name`: Company name
-- `website`: Company website URL
-- `employee_count`: Number of employees
-- `insights`: Scraped website metadata (title, description, headings)
-- `personalized_message`: AI-generated outreach message
-
-## Technologies Used
-
-- **Python 3.x**: Core programming language
-- **Apollo.io API**: Company search and discovery
-- **Groq API**: AI-powered message generation (LLaMA 3.1-8B model)
-- **BeautifulSoup4**: Web scraping
-- **Requests**: HTTP requests
-
-## Development
-
-This project was developed with assistance from **ChatGPT** for code structure, API integration guidance, and best practices implementation.
-
-## Future Enhancements
-
-- Add command-line arguments for dynamic search criteria
-- Implement email sending automation
-- Add support for multiple LLM providers
-- Include lead scoring/prioritization
-- Add database storage for lead management
-- Implement rate limiting and retry logic
+### Performance Optimizations
+- Implement caching for API responses
+- Parallel processing of multiple companies
+- Batch processing for large datasets
+- Memory usage optimizations
 

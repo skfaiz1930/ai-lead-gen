@@ -2,7 +2,7 @@
 AI-Powered Message Generation Module
 
 This module provides functionality to generate personalized outreach messages
-using AI models from Groq and OpenAI.
+using AI models from Groq or OpenAI.
 """
 import json
 import logging.config
@@ -11,8 +11,8 @@ from typing import Dict, List, Optional, Union
 import openai
 from groq import Groq
 
-from config import APIConfig, Paths
-from constants import INDUSTRY_KEYWORDS, LOGGING_CONFIG, DEFAULTS
+from config.settings import APIConfig, Paths
+from config.constants import INDUSTRY_KEYWORDS, LOGGING_CONFIG, DEFAULTS
 
 # Configure logging
 logging.config.dictConfig(LOGGING_CONFIG)
@@ -303,7 +303,12 @@ def process_json_and_generate_messages(json_file, output_file):
     
     print(f"Generated messages have been saved to {output_file}.")
     return messages
-# Example usage: Process the CSV and generate the messages
-csv_file = 'company_homepage_content.json'  # Path to the CSV file
-output_file = 'generated_messages.json'  #
-generated_messages = process_json_and_generate_messages(csv_file,output_file)
+if __name__ == "__main__":
+    # Example usage when run directly
+    csv_file = 'company_homepage_content.json'  # Path to the JSON file
+    output_file = 'generated_messages.json'  # Output file path
+    if os.path.exists(csv_file):
+        generated_messages = process_json_and_generate_messages(csv_file, output_file)
+        print(f"Generated messages saved to {output_file}")
+    else:
+        print(f"Error: Input file {csv_file} not found.")

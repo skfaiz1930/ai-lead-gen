@@ -8,9 +8,9 @@
 
 | API | Free Tier / Pricing | Key Features | Limitations | Why Chosen / Not Chosen |
 |-----|---------------------|--------------|-------------|-------------------------|
-| Apollo | Free: 50 requests/month<br>Paid: $99+/month | - Company search<br>- Contact details<br>- Intent data | Limited free tier<br>Expensive for high volume | ❌ Not chosen due to cost |
-| Hunter.io | Free: 50 searches/month<br>Paid: $34+/month | - Email finding<br>- Domain search<br>- Email verification | Limited free tier | ❌ Not chosen - focus on company data |
-| **SerpAPI** | Free: 100 searches/month<br>Paid: $50+/month | - Google & LinkedIn search results<br>- News, local results<br>- JSON structured output | Limited free tier | ✅ **Chosen** for search & company discovery |
+| Apollo | Free: 50 requests/month<br>Paid: $99+/month | - Company search<br>- Contact details<br>- Intent data | Limited free tier<br>Expensive for high volume | ❌ Not chosen due to cost and dont have api free tier |
+| Hunter.io | Free: 50 searches/month<br>Paid: $34+/month | - Email finding<br>- Domain search<br>- Email verification | Limited free tier | ❌ Not chosen - Returning incorrect data |
+| **SerpAPI** | Free: 250 searches/month<br>Paid: $50+/month | - Google & LinkedIn search results<br>- News, local results<br>- JSON structured output | Limited free tier | ✅ **Chosen** for search & company discovery |
 | Clearbit | Free: 50 lookups/month<br>Paid: $99+/month | - Enrichment, domain → company<br>- Tech stack, size, location | High cost for POC | ❌ Skipped for now |
 | Clay | Free: 100 rows<br>Paid: $149+/month | - Email verification<br>- Enrichment & personalization | Not fully API-based yet | ✅ Consider for future scale |
 
@@ -32,8 +32,8 @@
 
 | Tool | Type | Cost | Best For | Pros | Cons | Verdict |
 |------|------|------|----------|------|------|---------|
-| **BeautifulSoup + aiohttp** | Python library | Free | Static pages | Lightweight, easy | No JS rendering | ✅ **Chosen** |
-| **Scrapy** | Python framework | Free | Large-scale scraping | Built-in concurrency | Higher setup complexity | ⚙️ For next phase |
+| **BeautifulSoup + aiohttp** | Python library | Free | Static pages | Lightweight, easy | No JS rendering | ✅ **Chosen** for parsing html |
+| **Scrapy** | Python framework | Free | Large-scale scraping | Built-in concurrency | Higher setup complexity |  ✅ **Chosen** for fetching html from web|
 | **Playwright / Puppeteer** | Headless browser | Free | JS-heavy websites | Handles dynamic pages | Slower, heavy infra | ❌ Overkill for POC |
 | **Bright Data / Zyte** | Paid API Service | ~$100+/month | Enterprise scraping | Reliable, anti-blocking | Costly | ⚙️ For production scale |
 
@@ -47,14 +47,14 @@ For production, move to **Scrapy + proxy rotation** (or Bright Data API for reli
 
 | Provider | Model | Pricing (per 1K tokens) | Speed | Strengths | Weakness | Verdict |
 |-----------|--------|--------------------------|--------|------------|-----------|----------|
-| **OpenAI GPT-4o-mini** | GPT-4 class | ~$0.005 input / $0.015 output | Fast | Strong personalization, stable | Cost increases with volume | ✅ **Chosen for demo** |
-| **Groq (LLaMA 3.1)** | LLaMA model | ~$0.002–$0.004 | Very fast | Low latency, cost-effective | Slightly less creative tone | ⚙️ Good for scale |
+| **OpenAI GPT-4o-mini** | GPT-4 class | ~$0.005 input / $0.015 output | Fast | Strong personalization, stable | Cost increases with volume | Running slower than grok |
+| **Groq (LLaMA 3.1)** | LLaMA model | ~$0.002–$0.004 | Very fast | Low latency, cost-effective | Slightly less creative tone |  ✅ **Chosen for demo** |
 | **Anthropic Claude 3 Haiku** | Proprietary | ~$0.005–$0.008 | Medium | Structured writing, business tone | Costlier than Groq | ⚙️ Option for enterprise |
 | **Gemini 1.5 Flash** | Google | ~$0.002 | Fast | Good summarization | Limited tone control | ⚙️ Optional |
 | **Local Models (Ollama / Mistral)** | On-prem | Free compute | Fast (no API cost) | Zero per-call cost | Requires infra setup | ❌ Not for assignment demo |
 
 > **Decision:**  
-For demo → **OpenAI GPT-4o-mini**  
+For demo → **Groq API (LLaMA 3.1)**
 For scale → **Groq API (LLaMA 3.1)** for faster + cheaper generation (~60% cost reduction).
 
 ---
@@ -129,7 +129,21 @@ END
 
 ---
 
-## 8. Cost Estimation (For 10K Leads)
+## 8. Implementation Checklist
+
+- [x] Project structure + dependencies  
+- [x] Web scraping for company discovery  
+- [x] Website content extraction  
+- [x] News enrichment via SerpAPI  
+- [x] AI prompt template setup  
+- [x] Message generation integration  
+- [ ] Error handling + retries  
+- [ ] Logging + metrics  
+- [x] Export to CSV/JSON  
+- [ ] Add Celery worker prototype
+
+---
+## 9. Cost Estimation (For 10K Leads)
 
 | Stage | Tool | Cost Estimate | Notes |
 |--------|------|----------------|-------|
@@ -145,7 +159,7 @@ END
 
 ---
 
-## 9. Scaling to Production (Tech Upgrades Plan)
+## 10. Scaling to Production (Tech Upgrades Plan)
 
 | Component | Current | Production Upgrade | Why |
 |------------|----------|-------------------|-----|
@@ -162,21 +176,6 @@ END
 > **Outcome:**  
 The same pipeline architecture scales horizontally.  
 Each lead → job in queue → processed in parallel → stored in RDS → sent via SES.
-
----
-
-## 10. Implementation Checklist
-
-- [x] Project structure + dependencies  
-- [x] Web scraping for company discovery  
-- [x] Website content extraction  
-- [x] News enrichment via SerpAPI  
-- [x] AI prompt template setup  
-- [ ] Message generation integration  
-- [ ] Error handling + retries  
-- [ ] Logging + metrics  
-- [ ] Export to CSV/JSON  
-- [ ] Add Celery worker prototype
 
 ---
 
