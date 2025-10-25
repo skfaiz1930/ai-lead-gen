@@ -1,8 +1,13 @@
 # AI Lead Generator
 
 ## 🌟 Overview
+AI Lead Generator is an automated solution that streamlines B2B lead generation by:
+- Identifying potential leads using advanced search queries
+- Analyzing company websites for relevant insights
+- Generating personalized outreach messages using AI
+- Exporting structured data for sales teams
 
-AI Lead Generator is a powerful, automated solution designed to streamline your sales prospecting process. By leveraging advanced AI and web scraping technologies, it helps businesses identify potential leads, analyze their online presence, and craft personalized outreach messages at scale. The tool is perfect for sales teams, marketers, and business development professionals looking to optimize their lead generation workflow.
+**Key Technologies**: Python, SerpAPI, Groq/OpenAI, Web Scraping
 
 ## 🚀 Key Features
 
